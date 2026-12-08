@@ -58,7 +58,7 @@ Renders Open Graph (`og:*`), `product:*` and `fb:app_id` meta tags in the storef
   - CMS images upload via `Controller/Adminhtml/Image/Upload.php` (POST, route `opengraph`) into `media/opengraph/cms/` (jpg, jpeg, gif, png, svg); category images use core `catalog/category_image/upload`
 - Gotchas:
   - `Observer/BeforeCmsPageSave.php` (global `cms_page_save_before`) sets `og_image` to null whenever the request has params but no `og_image`; saves from the CMS grid inline edit, mass actions or other controllers wipe the image
-  - uploads do not rename files: a file with an existing name overwrites the old one
+  - same-name CMS uploads get a new filename; existing page references and the old file remain unchanged
   - the CMS image size in the admin form needs `Magento_Downloadable`
 
 ### 4. Admin preview

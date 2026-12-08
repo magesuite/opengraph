@@ -38,7 +38,7 @@ class UploadImage
 
         $uploader = $this->uploaderFactory->create(['fileId' => $imageName]);
         $uploader->setAllowedExtensions(['jpg', 'jpeg', 'gif', 'png', 'svg']);
-        $uploader->setAllowRenameFiles(false);
+        $uploader->setAllowRenameFiles(true);
         $uploader->setFilesDispersion(false);
 
         $absolutePath = $this->filesystem->getDirectoryRead(\Magento\Framework\App\Filesystem\DirectoryList::MEDIA)
