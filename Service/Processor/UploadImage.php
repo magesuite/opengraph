@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace MageSuite\Opengraph\Service\Processor;
 
 class UploadImage
@@ -27,7 +29,7 @@ class UploadImage
         $this->request = $request;
     }
 
-    public function processUpload($imageName, $path)
+    public function processUpload(string $imageName, string $path): array
     {
         $file = $this->request->getFiles($imageName);
 
@@ -38,7 +40,7 @@ class UploadImage
 
         $uploader = $this->uploaderFactory->create(['fileId' => $imageName]);
         $uploader->setAllowedExtensions(['jpg', 'jpeg', 'gif', 'png', 'svg']);
-        $uploader->setAllowRenameFiles(false);
+        $uploader->setAllowRenameFiles(true);
         $uploader->setFilesDispersion(false);
 
         $absolutePath = $this->filesystem->getDirectoryRead(\Magento\Framework\App\Filesystem\DirectoryList::MEDIA)
