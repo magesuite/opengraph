@@ -30,10 +30,10 @@ Renders Open Graph (`og:*`), `product:*` and `fb:app_id` meta tags in the storef
   - `Helper/PageType.php`: route `cms` or `catalog` only; registry `product` -> `product`, `current_category` -> `category`, else the route name; everything else is `default`
   - `Service/TagsCollector.php`: providers from DI argument `dataProviders[<pageType>][<name>] = {class, sortOrder}`, merged with `array_replace` in sort order (later wins), then every `tagPostProcessors` item (`TagsPostProcessorInterface`, P2G-2884)
   - `General` (sortOrder 10 on every type): fb:app_id, title/description from page config, image = default image or logo, URL, locale
-  - empty values are skipped; values go through `strip_tags()` only
+  - empty values are skipped; on output the value goes through `strip_tags()` and `htmlspecialchars(ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, double_encode false)`, so a browser reads the same text as from the raw value while a literal `"` can no longer break the attribute; `Escaper::escapeHtml()` uses the HTML 4.01 table (turns `&apos;` into `&amp;apos;`) and decoding first would turn `&amp;copy;` into `©`, so neither is used for the value; the property name through `escapeHtml()` (MU-479)
 - Gotchas:
   - other packages extend the pipeline: `magesuite-frontend` (category `image_teaser`, 25), `magesuite-seo-link-masking` (category URL, 40), `magesuite-seo-canonical` (canonical URL on default/cms, post-processor `category_og_url_pagination` aligning `og:url` with canonical on paginated categories); keep provider keys and sort orders stable
-  - the meta value is not HTML-escaped: a `"` in a title or description breaks the `content` attribute (an escaping change, MU-215, was reverted)
+  - escaping happens only in the renderer plugin; tag values from providers and post-processors stay raw. MU-215 escaped in `Model/Tag::setValue()` and was reverted, do not move escaping back into the tag model
   - providers are shared instances that accumulate `$tags`; calling `getTags()` for two page types in one request mixes results
 
 ### 2. Product tags
@@ -77,4 +77,5 @@ Renders Open Graph (`og:*`), `product:*` and `fb:app_id` meta tags in the storef
 - `Test/Unit/`: `TagFactory`, `PageType`, `Tag`, `Availability` mapper, `CmsImageDataProvider`, `UploadImage` URL (MGS-5881)
 - `Test/Integration/`: every data provider, `TagsCollector`, `Configuration`, CMS image upload controller
 - `vendor/bin/phing tests:integration -Dfolder=vendor/creativestyle/magesuite-opengraph/Test/Integration/` (run as in `mgs-cli`)
-- Not covered: the head renderer plugin, price mappers, `BeforeCmsPageSave`, post-processors
+- `Test/Integration/Plugin/.../AddTagsToHeadMetaTest.php`: quote escaping and no double encoding in the rendered head (MU-479)
+- Not covered: price mappers, `BeforeCmsPageSave`, post-processors
