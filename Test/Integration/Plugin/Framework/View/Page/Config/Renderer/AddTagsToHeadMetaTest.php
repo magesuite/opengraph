@@ -22,13 +22,12 @@ class AddTagsToHeadMetaTest extends \PHPUnit\Framework\TestCase
         $this->assertStringContainsString('<meta property="og:title" content="Metabo Säbelsägeblatt &quot;fast wood&quot; | Max Urech AG"/>', $metadata);
     }
 
-    public function testItKeepsTheMeaningOfAlreadyEncodedEntities(): void
+    public function testItLeavesEntityReferencesUntouched(): void
     {
-        $metadata = $this->renderMetadataWithTags(['og:description' => 'Women&apos;s boots &quot;QuickPlus&quot; &amp; Zubehör&nbsp;&hellip; &amp;copy; &amp;lt;b&amp;gt;']);
+        $description = 'Women&apos;s boots &quot;QuickPlus&quot; &amp; Zubehör&nbsp;&hellip; &amp;copy; &amp;lt;b&amp;gt; Made in Germany &copy 2026 &#169 >> a & b';
+        $metadata = $this->renderMetadataWithTags(['og:description' => $description]);
 
-        $this->assertMatchesRegularExpression('/<meta property="og:description" content="([^"]*)"\/>/', $metadata);
-        preg_match('/<meta property="og:description" content="([^"]*)"\/>/', $metadata, $matches);
-        $this->assertSame("Women's boots \"QuickPlus\" & Zubehör\u{00A0}… &copy; &lt;b&gt;", html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $this->assertStringContainsString(sprintf('<meta property="og:description" content="%s"/>', $description), $metadata);
     }
 
     protected function renderMetadataWithTags(array $tags): string

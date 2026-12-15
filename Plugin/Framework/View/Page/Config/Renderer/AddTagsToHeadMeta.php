@@ -44,6 +44,6 @@ class AddTagsToHeadMeta
 
     protected function escapeContent(string $value): string
     {
-        return htmlspecialchars(strip_tags($value), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', false); // phpcs:ignore Magento2.Functions.DiscouragedFunction
+        return str_replace('"', '&quot;', strip_tags($value));
     }
 }
