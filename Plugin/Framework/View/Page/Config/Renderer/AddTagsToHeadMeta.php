@@ -1,50 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace MageSuite\Opengraph\Plugin\Framework\View\Page\Config\Renderer;
 
 class AddTagsToHeadMeta
 {
-    /**
-     * @var \Magento\Framework\View\Page\Config
-     */
-    protected $pageConfig;
-
-    /**
-     * @var \MageSuite\Opengraph\Helper\Configuration
-     */
-    protected $configuration;
-
-    /**
-     * @var \MageSuite\Opengraph\Helper\PageType
-     */
-    protected $pageType;
-
-    /**
-     * @var \MageSuite\Opengraph\Service\TagsCollector
-     */
-    protected $tagsCollector;
-
     public function __construct(
-        \Magento\Framework\View\Page\Config $pageConfig,
-        \MageSuite\Opengraph\Helper\Configuration $configuration,
-        \MageSuite\Opengraph\Helper\PageType $pageType,
-        \MageSuite\Opengraph\Service\TagsCollector $tagsCollector
+        protected \MageSuite\Opengraph\Helper\Configuration $configuration,
+        protected \MageSuite\Opengraph\Helper\PageType $pageType,
+        protected \MageSuite\Opengraph\Service\TagsCollector $tagsCollector,
+        protected \Magento\Framework\Escaper $escaper
     ) {
-        $this->pageConfig = $pageConfig;
-        $this->configuration = $configuration;
-        $this->pageType = $pageType;
-        $this->tagsCollector = $tagsCollector;
     }
 
-    public function afterRenderMetadata(\Magento\Framework\View\Page\Config\Renderer $subject, $result)
+    public function afterRenderMetadata(\Magento\Framework\View\Page\Config\Renderer $subject, string $result): string
     {
         if (!$this->configuration->isEnabled()) {
             return $result;
         }
 
-        $pageType = $this->pageType->getPageType();
-
-        $tags = $this->tagsCollector->getTags($pageType);
+        $tags = $this->tagsCollector->getTags($this->pageType->getPageType());
 
         if (empty($tags)) {
             return $result;
@@ -55,18 +31,19 @@ class AddTagsToHeadMeta
                 continue;
             }
 
-            $metadataTemplate = $this->getMetadataTemplate($name);
-
-            $value = strip_tags($value);
-
-            $result .= str_replace(['%name', '%content'], [$name, $value], $metadataTemplate);
+            $result .= $this->renderTag((string)$name, (string)$value);
         }
 
         return $result;
     }
 
-    protected function getMetadataTemplate($name)
+    protected function renderTag(string $name, string $value): string
     {
-        return '<meta property="' . $name . '" content="%content"/>' . "\n";
+        return sprintf('<meta property="%s" content="%s"/>%s', $this->escaper->escapeHtml($name), $this->escapeContent($value), "\n");
+    }
+
+    protected function escapeContent(string $value): string
+    {
+        return str_replace('"', '&quot;', strip_tags($value));
     }
 }
